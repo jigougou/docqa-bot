@@ -1,0 +1,17 @@
+services:
+  docqa:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      DOCQA_DB_PATH: /app/data/kb.sqlite
+    volumes:
+      - docqa-data:/app/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  docqa-data:

@@ -1,0 +1,7 @@
+target-version = "py310"
+
+[lint.per-file-ignores]
+# 验收文件由总指挥维护，不改动测试；仅记录已有的未使用导入。
+"tests/acceptance/test_core.py" = ["F401"]
+# 此测试下一行显式断言 returncode，保留原有 subprocess 调用。
+"tests/acceptance/test_quality.py" = ["PLW1510"]

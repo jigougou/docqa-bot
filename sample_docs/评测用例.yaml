@@ -1,0 +1,32 @@
+# 演示用例；expect_keywords 中任一关键词命中即可，不替代人工核对。
+- question: 日常办公时间是什么时候？
+  expect_keywords: ["9:00 至 18:00"]
+  expect_doc: 员工手册示例.md
+- question: 居家办公需要提前多久申请？
+  expect_keywords: ["提前一个工作日"]
+- question: 入职满一年有几天带薪年假？
+  expect_keywords: ["5 天"]
+  expect_doc: 员工手册示例.md
+- question: 入职满十年的员工年假有几天？
+  expect_keywords: ["10 天"]
+- question: 年假需要提前多久在内部系统申请？
+  expect_keywords: ["提前三个工作日"]
+- question: 病假工资怎么算？
+  expect_keywords: ["80%"]
+- question: 病假返岗后多久补交医院证明？
+  expect_keywords: ["两个工作日"]
+- question: 差旅报销需要在出差结束后几天内提交？
+  expect_keywords: ["15 天"]
+  expect_doc: 员工手册示例.md
+- question: 一线城市出差住宿每晚标准是多少？
+  expect_keywords: ["500 元"]
+- question: 财务收到完整报销材料后多久完成审核？
+  expect_keywords: ["五个工作日"]
+- question: 设备故障应该找谁？
+  expect_keywords: ["IT 服务台"]
+- question: 量子纠缠的物理原理是什么？
+  expect_not_found: true
+- question: 火星直径是多少公里？
+  expect_not_found: true
+- question: 法式可颂烘焙温度是多少？
+  expect_not_found: true

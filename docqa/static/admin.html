@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知页 · 管理与统计</title>
+  <style>
+    :root{font:15px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#24362f;background:#f4f6f3}
+    *{box-sizing:border-box}body{margin:0}header{background:#183e32;color:white;padding:22px max(24px,calc((100vw - 1040px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}
+    header a{color:#d4e8dc}main{max-width:1088px;padding:24px;margin:auto}h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 16px}p{line-height:1.7}
+    section{background:white;border:1px solid #e0e7e0;border-radius:14px;padding:24px;margin-bottom:22px}input,button{font:inherit;border-radius:7px;padding:10px;border:1px solid #ccd9cf}
+    input{max-width:100%;min-width:0}input[type=password]{flex:1}button{cursor:pointer;background:#265c44;color:white}button:disabled{opacity:.5;cursor:wait}
+    button:focus-visible,input:focus-visible{outline:3px solid #8ac5ae;outline-offset:3px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{font-size:13px;color:#62736b}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.metric{padding:18px;background:#f4f7f2;border-radius:9px}.metric strong{display:block;font-size:28px;margin-top:8px}
+    table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;border-bottom:1px solid #e0e7e0;padding:12px 8px;overflow-wrap:anywhere}td:first-child{max-width:600px}
+    .scroll{overflow:auto}.remove{background:white;color:#9b5246}#notice{min-height:24px;overflow-wrap:anywhere}label{display:block;margin-bottom:10px}
+    @media(max-width:650px){main{padding:16px}section{padding:18px}.grid{grid-template-columns:repeat(2,1fr)}header{padding:18px}h1{font-size:19px}.row input[type=password]{flex-basis:100%}}
+  </style>
+</head>
+<body>
+  <header><h1>知页 · 管理与统计</h1><a href="/">返回问答</a></header>
+  <main>
+    <section>
+      <form id="access">
+        <label for="token">管理令牌</label>
+        <div class="row"><input id="token" type="password" autocomplete="off" placeholder="输入管理令牌" required><button type="submit">连接 / 刷新</button><button id="forget" type="button" class="remove">清除令牌</button></div>
+      </form>
+      <p class="muted">令牌仅保存在当前标签页的 sessionStorage 中，关闭标签页后清除。</p>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="usage-title">
+      <h2 id="usage-title">使用统计</h2>
+      <div class="grid">
+        <div class="metric">总问答数<strong id="total">—</strong></div>
+        <div class="metric">有用<strong id="helpful">—</strong></div>
+        <div class="metric">没用<strong id="unhelpful">—</strong></div>
+        <div class="metric">答不上<strong id="not_found">—</strong></div>
+      </div>
+      <p id="channels" class="muted"></p>
+      <h2>答不上最多的问题</h2>
+      <div class="scroll"><table><thead><tr><th scope="col">问题</th><th scope="col">次数</th></tr></thead><tbody id="unanswered"></tbody></table></div>
+      <p id="empty-questions" class="muted"></p>
+    </section>
+    <section aria-labelledby="docs-title">
+      <h2 id="docs-title">文档管理</h2>
+      <form id="upload" class="row"><input id="file" type="file" accept=".txt,.md,.pdf,.docx" aria-label="选择文档" required><button id="upload-button" type="submit">上传文档</button></form>
+      <p class="muted">支持 TXT、Markdown、PDF、DOCX，每份不超过 10MB。</p>
+      <div class="scroll"><table><thead><tr><th scope="col">文档名</th><th scope="col">片段数</th><th scope="col">操作</th></tr></thead><tbody id="documents"></tbody></table></div>
+    </section>
+  </main>
+  <script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const storageKey = 'docqa-control-token';
+  function node(tag, text) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+  function clearData() {
+    ['total', 'helpful', 'unhelpful', 'not_found'].forEach(key => { $(key).textContent = '—'; });
+    ['channels', 'empty-questions'].forEach(key => { $(key).textContent = ''; });
+    ['documents', 'unanswered'].forEach(key => { $(key).replaceChildren(); });
+  }
+  try { $('token').value = sessionStorage.getItem(storageKey) || ''; }
+  catch { $('notice').textContent = '浏览器禁止会话存储，令牌仅在当前页面使用。'; }
+  $('token').addEventListener('input', () => {
+    clearData();
+    try { sessionStorage.setItem(storageKey, $('token').value); } catch { /* 仍可在当前页面操作 */ }
+  });
+  $('forget').addEventListener('click', () => {
+    $('token').value = ''; clearData();
+    try { sessionStorage.removeItem(storageKey); } catch { /* 无会话存储 */ }
+    $('notice').textContent = '令牌已清除';
+  });
+  async function request(url, options = {}) {
+    const headers = {'X-Admin-Token': $('token').value};
+    const response = await fetch(url, {...options, headers});
+    const data = await response.json();
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) clearData();
+      throw new Error(typeof data.detail === 'string' ? data.detail : '请求失败，请检查输入内容');
+    }
+    return data;
+  }
+  async function loadStats() {
+    const data = await request('/api/stats');
+    ['total', 'helpful', 'unhelpful', 'not_found'].forEach(key => { $(key).textContent = data[key]; });
+    const names = {web:'网页', feishu:'飞书', wecom:'企业微信'};
+    $('channels').textContent = '渠道：' + (Object.entries(data.by_channel)
+      .map(([key, count]) => (names[key] || key) + ' ' + count).join(' / ') || '暂无问答');
+    $('unanswered').replaceChildren();
+    data.top_unanswered.forEach(item => {
+      const row = node('tr'); row.append(node('td', item.question), node('td', item.count));
+      $('unanswered').append(row);
+    });
+    $('empty-questions').textContent = data.top_unanswered.length ? '' : '暂无记录，或已关闭问题原文记录。';
+  }
+  async function loadDocs() {
+    const docs = await request('/api/docs');
+    $('documents').replaceChildren();
+    docs.forEach(doc => {
+      const row = node('tr'); row.append(node('td', doc.name), node('td', doc.chunks));
+      const action = node('td'), remove = node('button', '删除');
+      remove.type = 'button'; remove.className = 'remove';
+      remove.setAttribute('aria-label', '删除 ' + doc.name);
+      remove.addEventListener('click', async () => {
+        if (!window.confirm('删除文档“' + doc.name + '”？')) return;
+        remove.disabled = true;
+        try {
+          await request('/api/docs/' + encodeURIComponent(doc.id), {method:'DELETE'});
+          await loadDocs(); $('notice').textContent = '文档已删除';
+        } catch (error) { $('notice').textContent = error.message; remove.disabled = false; }
+      });
+      action.append(remove); row.append(action); $('documents').append(row);
+    });
+  }
+  $('access').addEventListener('submit', async event => {
+    event.preventDefault(); $('notice').textContent = '正在读取…';
+    try {
+      await Promise.all([loadDocs(), loadStats()]); $('notice').textContent = '文档与统计已更新';
+    } catch (error) { $('notice').textContent = error.message; }
+  });
+  $('upload').addEventListener('submit', async event => {
+    event.preventDefault();
+    const file = $('file').files[0];
+    if (!file || $('upload-button').disabled) return;
+    if (file.size > 10 * 1024 * 1024) { $('notice').textContent = '文件不能超过 10MB'; return; }
+    $('upload-button').disabled = true; $('notice').textContent = '正在解析并保存…';
+    const body = new FormData(); body.append('file', file);
+    try {
+      await request('/api/docs', {method:'POST', body}); await loadDocs();
+      $('file').value = ''; $('notice').textContent = '文档已上传';
+    } catch (error) { $('notice').textContent = error.message; }
+    finally { $('upload-button').disabled = false; }
+  });
+  </script>
+</body>
+</html>

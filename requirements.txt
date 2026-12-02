@@ -1,0 +1,15 @@
+# Python 3.10+；声明兼容下限，由 pip 按 Python 版本选择可用版本。
+fastapi>=0.115.6,<1
+starlette>=0.41.3,<2
+uvicorn>=0.30.6,<1
+httpx>=0.28.1,<1
+python-multipart>=0.0.20,<1
+pydantic>=2.10.0,<3
+pypdf>=6.1.3,<7
+python-docx>=1.1.2,<2
+rank-bm25>=0.2.2,<1
+jieba>=0.42.1,<1
+numpy>=1.26.4,<3
+pycryptodome>=3.21.0,<5
+python-dotenv>=1.0.1,<2
+PyYAML>=6.0.2,<7

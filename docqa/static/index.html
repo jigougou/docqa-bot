@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>知页 · 文档问答</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#24362f;background:#f4f6f3;font-size:15px}
+    *{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}
+    button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ac5ae;outline-offset:3px}
+    header{padding:22px max(24px,calc((100vw - 1200px)/2));background:#183e32;color:white;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:22px;font-weight:700;letter-spacing:2px}.tag{font-size:12px;color:#d4e8dc;border:1px solid #5c7a6e;border-radius:20px;padding:5px 12px}
+    main{max-width:1200px;margin:36px auto;padding:0 24px}.intro{margin-bottom:26px}.eyebrow{font-size:12px;letter-spacing:2px;color:#547466;font-weight:600}
+    h1{font-size:30px;letter-spacing:-1px;margin:10px 0}p{line-height:1.7;color:#62736b}h2{font-size:17px;margin:0 0 12px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;align-items:start}
+    .panel{background:white;border:1px solid #e0e7e0;border-radius:16px;box-shadow:0 6px 24px #24362f05;overflow:hidden}
+    .chat-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #eef1ec}
+    .chat-head h2{margin:0}.status{color:#4d7462;font-size:12px}.dot{display:inline-block;width:7px;height:7px;background:#6b9f7e;border-radius:50%;margin-right:6px}
+    #messages{min-height:330px;max-height:65vh;overflow:auto;padding:24px;scroll-behavior:smooth}
+    .welcome{border-left:3px solid #c7dacb;padding:0 0 0 16px;margin:20px 0 28px}.welcome strong{font-size:18px}.welcome p{margin:8px 0}
+    .examples{display:flex;gap:8px;flex-wrap:wrap}.secondary,.example{border:1px solid #dce5dc;background:#f7f9f5;border-radius:8px;color:#365a48;padding:9px 12px}
+    .example{font-size:13px}.bubble{padding:14px 16px;border-radius:12px;margin-bottom:16px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+    .user{background:#edf4ed;margin-left:32px}.assistant{background:#f9faf8;border:1px solid #e8eee6;margin-right:16px}.error{color:#a73f31}
+    .role{font-size:11px;font-weight:600;color:#74907d;margin-bottom:5px;letter-spacing:1px}
+    .mode{display:block;font-size:11px;color:#7a8b80;margin-top:10px}details{white-space:normal;border-top:1px solid #e2e9df;margin-top:10px;padding-top:10px;font-size:12px}
+    .feedback{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;white-space:normal}.feedback button[aria-pressed=true]{background:#d4e8dc;border-color:#547466}
+    summary{cursor:pointer;color:#3e6851}.source{white-space:pre-wrap;line-height:1.8;color:#66786b;margin:8px 0 0}
+    #ask-form{padding:18px 24px;border-top:1px solid #e9eee7}textarea{resize:vertical;min-height:76px;max-height:240px;width:100%;border:1px solid #dce4d8;border-radius:9px;padding:12px;color:#24362f;background:#fff}
+    .form-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:12px}.hint{font-size:11px;color:#849083;line-height:1.6}
+    .primary{border:0;border-radius:8px;background:#265c44;color:#fff;padding:11px 20px;font-weight:600;white-space:nowrap}
+    aside .panel{padding:22px}aside p{font-size:13px;margin:8px 0 16px}.step{font-size:11px;letter-spacing:1px;color:#6f8b77;margin-bottom:10px}
+    label{display:block;font-size:12px;color:#546b5b;margin:14px 0 7px}input{width:100%;padding:10px;border:1px solid #dce4d8;border-radius:8px;min-width:0;background:white}
+    input[type=file]{font-size:12px;padding:8px}.admin-actions{display:flex;gap:8px;margin-top:12px}.admin-actions button{flex:1;font-size:12px;padding:9px 8px}
+    #doc-list{list-style:none;padding:0;margin:14px 0 0}.doc{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #edf0e9;font-size:12px}.doc span{flex:1;overflow-wrap:anywhere}
+    .delete{border:0;background:none;color:#9b5246;font-size:12px;padding:5px}.notice{font-size:12px;min-height:20px;overflow-wrap:anywhere;color:#5d7563}
+    .note{margin-top:20px;padding:0 5px;font-size:12px;color:#7d8b7f;line-height:1.9}footer{font-size:11px;color:#8b988c;margin-top:28px;text-align:center;padding:0 0 22px}
+    @media(max-width:800px){main{margin:24px auto;padding:0 16px}.layout{grid-template-columns:1fr}.intro h1{font-size:25px}header{padding:18px 20px}.tag{font-size:10px}#messages{min-height:250px;max-height:55vh;padding:18px}#ask-form{padding:16px}.chat-head{padding:18px}.assistant{margin-right:0}.user{margin-left:16px}}
+  </style>
+</head>
+<body>
+  <header><div class="brand">知页<span style="font-size:12px;font-weight:400;letter-spacing:0;margin-left:14px">文档问答</span></div><span class="tag">让知识有据可查</span></header>
+  <main>
+    <section class="intro"><div class="eyebrow">YOUR DOCUMENTS, ANSWERED</div><h1>把问题交给文档。</h1><p>从制度、手册和产品资料中查找答案，每个回答都能追溯原文。</p></section>
+    <div class="layout">
+      <section class="panel" aria-label="问答区域">
+        <div class="chat-head"><h2>文档助手</h2><span class="status"><span class="dot"></span>支持离线抽取</span></div>
+        <div id="messages" role="log" aria-live="polite" aria-label="对话记录">
+          <div class="welcome"><strong>你好，今天想了解什么？</strong><p>先由管理员上传文档，再输入你的问题。<br>试试员工手册中的这些问题：</p></div>
+          <div class="examples"><button class="example" type="button">年假有几天？</button><button class="example" type="button">出差报销期限是多少？</button><button class="example" type="button">病假工资怎么算？</button></div>
+        </div>
+        <form id="ask-form">
+          <label for="ask-token" style="margin:0 0 8px">问答令牌（按管理员要求填写）</label>
+          <input id="ask-token" type="password" autocomplete="off" placeholder="仅保存在当前标签页">
+          <button id="clear-ask-token" class="secondary" type="button">清除问答令牌</button>
+          <label for="question" style="margin:0 0 8px">你的问题</label>
+          <textarea id="question" placeholder="例如：入职满一年可以休几天年假？" maxlength="1000" minlength="1" required></textarea>
+          <div class="form-bottom"><span class="hint">只依据知识库作答 · 最多 1000 字<br>Enter 发送，Shift + Enter 换行</span><button id="ask-button" class="primary" type="submit">发送问题 ↗</button></div>
+        </form>
+      </section>
+      <aside>
+        <section class="panel" aria-label="文档管理">
+          <div class="step">KNOWLEDGE BASE</div><h2>管理知识库</h2><p>上传一份文档，开始一次有依据的对话。普通员工无需填写管理令牌。</p>
+          <label for="admin-token">管理员令牌</label><input id="admin-token" type="password" autocomplete="off" placeholder="仅在当前页面内存中使用">
+          <label for="file">添加文档</label><input id="file" type="file" accept=".txt,.md,.pdf,.docx">
+          <p class="hint">TXT / Markdown / PDF / Word<br>单个文件不超过 10MB</p>
+          <div class="admin-actions"><button id="upload-button" class="primary" type="button">上传文档</button><button id="refresh-button" class="secondary" type="button">查看列表</button></div>
+          <p id="admin-status" class="notice" role="status"></p><ul id="doc-list" aria-label="已上传文档"></ul>
+        </section>
+        <p class="note">使用提示<br>点击回答下方的出处可以查看原文。未配置大模型时直接展示最相关段落；没有找到资料时会提示补充文档。<br><a href="/admin">打开管理页面与使用统计</a></p>
+      </aside>
+    </div>
+    <footer>知页 · docqa-bot &nbsp; / &nbsp; 文档是答案的起点</footer>
+  </main>
+  <script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const messages = $('messages');
+  try { $('ask-token').value = sessionStorage.getItem('docqa-ask-token') || ''; } catch { /* 无会话存储 */ }
+  $('ask-token').addEventListener('input', () => {
+    try {
+      if ($('ask-token').value) sessionStorage.setItem('docqa-ask-token', $('ask-token').value);
+      else sessionStorage.removeItem('docqa-ask-token');
+    } catch { /* 仍可在当前页面操作 */ }
+  });
+  $('clear-ask-token').addEventListener('click', () => {
+    $('ask-token').value = '';
+    try { sessionStorage.removeItem('docqa-ask-token'); } catch { /* 无会话存储 */ }
+  });
+  function askHeaders() {
+    return {'Content-Type':'application/json', 'X-Ask-Token':$('ask-token').value};
+  }
+  function node(tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function bubble(role, text) {
+    const box = node('div', undefined, 'bubble ' + role);
+    box.append(node('div', role === 'user' ? '你' : '文档助手', 'role'));
+    const content = node('div', text); box.append(content); messages.append(box);
+    messages.scrollTop = messages.scrollHeight;
+    return {box, content};
+  }
+  async function request(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(typeof data.detail === 'string' ? data.detail : '请求失败，请检查输入内容');
+    }
+    return data;
+  }
+  $('ask-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const question = $('question').value.trim();
+    if (!question || $('ask-button').disabled) return;
+    bubble('user', question); $('question').value = ''; $('ask-button').disabled = true;
+    const reply = bubble('assistant', '正在查找文档…');
+    try {
+      const data = await request('/api/ask', {method:'POST', headers:askHeaders(), body:JSON.stringify({question})});
+      reply.content.textContent = data.answer;
+      reply.box.append(node('span', data.used_llm ? '依据文档生成' : '本地检索 · 抽取式回答', 'mode'));
+      data.citations.forEach(cite => {
+        const details = node('details');
+        details.append(node('summary', '[' + cite.id + '] ' + cite.doc));
+        details.append(node('p', cite.text, 'source')); reply.box.append(details);
+      });
+      const feedback = node('div', undefined, 'feedback');
+      const status = node('span'); status.setAttribute('role', 'status');
+      const buttons = [true, false].map(helpful => {
+        const button = node('button', helpful ? '有用' : '没用', 'secondary');
+        button.type = 'button'; button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', async () => {
+          buttons.forEach(item => { item.disabled = true; });
+          try {
+            await request('/api/feedback', {method:'POST', headers:askHeaders(),
+              body:JSON.stringify({id:data.id, helpful})});
+            buttons.forEach(item => { item.setAttribute('aria-pressed', String(item === button)); });
+            status.textContent = '反馈已保存，可重新选择';
+          } catch (error) { status.textContent = error.message; }
+          finally { buttons.forEach(item => { item.disabled = false; }); }
+        });
+        feedback.append(button); return button;
+      });
+      feedback.append(status); reply.box.append(feedback);
+    } catch (error) { reply.content.textContent = error.message; reply.box.classList.add('error'); }
+    finally { $('ask-button').disabled = false; messages.scrollTop = messages.scrollHeight; $('question').focus(); }
+  });
+  $('question').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault(); $('ask-form').requestSubmit();
+    }
+  });
+  document.querySelectorAll('.example').forEach(button => button.addEventListener('click', () => {
+    $('question').value = button.textContent; $('question').focus();
+  }));
+  function adminHeaders() { return {'X-Admin-Token': $('admin-token').value}; }
+  async function loadDocs() {
+    const docs = await request('/api/docs', {headers:adminHeaders()});
+    $('doc-list').replaceChildren();
+    docs.forEach(doc => {
+      const item = node('li', undefined, 'doc');
+      item.append(node('span', doc.name + ' · ' + doc.chunks + ' 个片段'));
+      const remove = node('button', '删除', 'delete'); remove.type = 'button';
+      remove.setAttribute('aria-label', '删除 ' + doc.name);
+      remove.addEventListener('click', async () => {
+        if (!window.confirm('删除文档“' + doc.name + '”？')) return;
+        remove.disabled = true;
+        try {
+          await request('/api/docs/' + encodeURIComponent(doc.id), {method:'DELETE', headers:adminHeaders()});
+          await loadDocs(); $('admin-status').textContent = '文档已删除';
+        } catch (error) { $('admin-status').textContent = error.message; remove.disabled = false; }
+      });
+      item.append(remove); $('doc-list').append(item);
+    });
+    $('admin-status').textContent = docs.length ? '共 ' + docs.length + ' 份文档' : '知识库为空，请先上传文档';
+  }
+  $('refresh-button').addEventListener('click', async () => {
+    try { await loadDocs(); } catch (error) { $('admin-status').textContent = error.message; }
+  });
+  $('upload-button').addEventListener('click', async () => {
+    const file = $('file').files[0];
+    if (!file) { $('admin-status').textContent = '请先选择文档'; return; }
+    if (file.size > 10 * 1024 * 1024) { $('admin-status').textContent = '文件不能超过 10MB'; return; }
+    $('upload-button').disabled = true; $('admin-status').textContent = '正在解析并保存…';
+    const body = new FormData(); body.append('file', file);
+    try {
+      await request('/api/docs', {method:'POST', headers:adminHeaders(), body});
+      await loadDocs(); $('file').value = ''; $('admin-status').textContent = '上传成功，可以提问了';
+    } catch (error) { $('admin-status').textContent = error.message; }
+    finally { $('upload-button').disabled = false; }
+  });
+  </script>
+</body>
+</html>
