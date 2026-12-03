@@ -11,14 +11,11 @@
 ## 效果预览
 
 > 上传示例手册后提问“年假有几天？”，回答包含“5 天”“10 天”及 `[1]` 引用，点击可看原文。
-> 截图待补：网页问答与后台统计；以下路径是截图占位，尚无实机图片。
+> 下图是未接大模型时的抽取式回答（直接展示最相关的原文段落）；接入模型后回答会更简短。
 
-<!-- 截图待补：docs/screenshot-chat.png，截上传示例手册后“年假有几天”的回答与展开的引用；隐藏管理员令牌。
 ![网页问答与原文引用](docs/screenshot-chat.png)
--->
-<!-- 截图待补：docs/screenshot-admin.png，截虚构文档列表、问答统计和未解答问题；隐藏管理员令牌。
-![管理后台](docs/screenshot-admin.png)
--->
+
+![管理后台：使用统计与文档管理](docs/screenshot-admin.png)
 
 ## 快速开始（3 条命令）
 
@@ -61,7 +58,7 @@ python3 -m venv .venv
 
 ## 截图
 
-> 截图位置占位：`docs/screenshot-chat.png`（网页问答与出处）、`docs/screenshot-admin.png`（管理统计）、`docs/screenshot-channels.png`（飞书 / 企业微信实机对话）。当前尚未附实机截图。
+> 网页问答与管理统计的截图见上文“效果预览”。飞书 / 企业微信实机对话截图（`docs/screenshot-channels.png`）尚未附上。
 <!-- docs/screenshot-channels.png：截虚构制度问答的飞书 / 企业微信对话，隐藏账号、群名和企业标识。 -->
 
 ## 本地运行
